@@ -223,56 +223,6 @@ img, video, iframe { max-width: 100%; }
 .prose video { display: block; margin: 1.5rem auto; border-radius: 6px; height: auto; }
 .prose iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; margin: 1.75rem 0; }
 
-.site-form {
-  margin: 2.5rem 0 0;
-  padding: 1.5rem;
-  background: var(--bg-raised);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-.site-form .field { display: flex; flex-direction: column; gap: 0.35rem; }
-.site-form label { font-weight: 500; color: var(--text-strong); }
-.site-form .field-check label { display: flex; align-items: baseline; gap: 0.6rem; font-weight: 400; color: var(--text); }
-.site-form .field-help,
-.site-form .form-note { margin: 0; font-size: 0.9rem; color: var(--dim); }
-.site-form input:not([type='checkbox']):not([type='file']),
-.site-form select,
-.site-form textarea {
-  width: 100%;
-  font: 400 1rem/1.5 var(--font-sans);
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 0.55rem 0.75rem;
-}
-.site-form textarea { min-height: 9rem; resize: vertical; }
-.site-form input:focus-visible,
-.site-form select:focus-visible,
-.site-form textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
-.site-form input[type='checkbox'] { accent-color: var(--accent); width: 1.05rem; height: 1.05rem; flex: none; }
-.site-form input[type='file'] { font: inherit; color: var(--dim); max-width: 100%; }
-.site-form button[type='submit'] {
-  align-self: flex-start;
-  font: 600 1rem/1 var(--font-sans);
-  color: var(--accent-ink);
-  background: var(--accent);
-  border: 0;
-  border-radius: 6px;
-  padding: 0.75rem 1.4rem;
-  cursor: pointer;
-}
-.site-form button[type='submit']:disabled { opacity: 0.6; cursor: progress; }
-.site-form .cf-turnstile { min-height: 65px; }
-.site-form .form-status { margin: 0; }
-.site-form .form-status:empty { display: none; }
-.site-form .form-status[data-state='ok'] { color: var(--accent); }
-.site-form .form-status[data-state='error'] { color: #e5534b; }
-.form-hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-
 /* App store badges (public/badges/, cropped to the visible badge so they match at the same height) */
 .prose .store-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 1.5rem 0; }
 .prose .store-badges a { display: block; line-height: 0; }

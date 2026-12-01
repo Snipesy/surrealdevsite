@@ -35,23 +35,6 @@ const pages = defineCollection({
     excerpt: z.string().optional(),
     // Hide from search/sitemap-style listings if needed
     hidden: z.boolean().default(false),
-    // Optional form shown after the page text; submissions go to worker/form.js
-    form: z
-      .object({
-        submit: z.string().default('Submit'),
-        fields: z.array(
-          z.object({
-            name: z.string().regex(/^[a-z][\w-]*$/),
-            label: z.string(),
-            type: z.enum(['text', 'email', 'textarea', 'select', 'checkbox']).default('text'),
-            required: z.boolean().default(false),
-            options: z.array(z.string()).optional(), // select only
-            help: z.string().optional(), // shown under the field
-          })
-        ),
-        note: z.string().optional(), // shown above the submit button
-      })
-      .optional(),
   }),
 });
 

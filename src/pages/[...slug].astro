@@ -3,7 +3,6 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
-import Form from '../components/Form.astro';
 import { SITE } from '../site';
 import { getPosts, postUrl, formatDate, categoryBySlug, categoryUrl, readingMinutes, excerptOf, type Post } from '../lib/posts';
 
@@ -74,7 +73,6 @@ const related = kind === 'page' ? (await getPosts()).filter((p) => p.data.catego
     {showCover && <img class="cover" src={entry.data.cover} alt={post?.data.coverAlt ?? ''} />}
     <div class="prose">
       <Content />
-      {kind === 'page' && entry.data.form && <Form id={entry.id} form={entry.data.form} />}
     </div>
     {post?.data.updated && post.data.updated.valueOf() - post.data.date.valueOf() > 864e5 && (
       <p class="updated mono dim">Last updated {formatDate(post.data.updated)}</p>

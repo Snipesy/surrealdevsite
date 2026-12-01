@@ -1,6 +1,5 @@
-# Everything except the form endpoint, the search index and the search page itself
+# Everything except the search index and the search page itself
 User-agent: *
-Disallow: /api/
 Disallow: /pagefind/
 Disallow: /search/
 

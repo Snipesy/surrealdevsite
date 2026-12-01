@@ -1,12 +1,12 @@
 # surrealdev.com
 
-Source for [surrealdev.com](https://surrealdev.com). Static [Astro](https://astro.build) site on a Cloudflare Worker (static assets + one `/api/form` route); media in R2.
+Source for [surrealdev.com](https://surrealdev.com). Static [Astro](https://astro.build) site on a Cloudflare Worker (static assets); media in R2.
 
 ```
 npm install
 npm run dev      # http://localhost:4321
 npm run build    # dist/
-npm run preview  # build + wrangler dev, with the form (http://localhost:8787)
+npm run preview  # build + wrangler dev (http://localhost:8787)
 npm run check    # content + accessibility checks
 npm run media    # media/ → R2 (dry run; add -- --yes to upload)
 ```
@@ -21,7 +21,7 @@ npm run media    # media/ → R2 (dry run; add -- --yes to upload)
 | Site name, nav, links | `src/site.ts` |
 | Styles | `src/styles/global.css` |
 | Media | `media/` locally (not in git), `media.surrealdev.com` in production |
-| Worker, form handler | `worker/index.js`, `worker/form.js`, config in `wrangler.jsonc` |
+| Worker | `worker/index.js`, config in `wrangler.jsonc` |
 | Redirects | `public/_redirects` |
 | Headers, security.txt | `public/_headers` (+ CSP from `scripts/headers.mjs` at build), `public/.well-known/security.txt` |
 
@@ -63,49 +63,15 @@ Works in HTML too (`<img src="/logo-black.svg#light" ...>`). Not for `cover:`.
 
 `.env` (from `.env.example`): R2 account ID and an API token with Object Read & Write on the `surrealdevcom` bucket only.
 
-## Forms
-
-Add `form:` to a page's frontmatter (see `src/content/pages/contact.md`). Field types: `text`, `email`, `textarea`, `select`, `checkbox`. A field named `email` becomes the Reply-To; `subject` becomes the subject.
-
-The function checks Turnstile, accepts only fields listed in `/form-manifest.json`, emails the submission to `FORM_TO` from `FORM_FROM` via Microsoft Graph, and sends the visitor a fixed confirmation (no text from the form): at most one per address per day, `CONFIRM_DAILY_CAP` (default 50) per day overall, never to the site's own domain.
-
-Worker variables (Settings → Variables and Secrets, on both `surrealdev` and `surrealdev-staging`). `FORM_FROM`, `FORM_TO` and the `FORM_LIMITS` KV binding are in `wrangler.jsonc`.
-
-| Name | |
-| --- | --- |
-| `PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key, as a **build** variable (Settings → Build); the build fails without it |
-| `TURNSTILE_SECRET_KEY` | Turnstile secret (secret) |
-| `MS_TENANT_ID`, `MS_CLIENT_ID` | Entra app registration |
-| `MS_CLIENT_SECRET` | its client secret (secret) |
-
-The Entra app gets no API permissions in Entra. It's scoped to the one mailbox in Exchange Online:
-
-```powershell
-Connect-ExchangeOnline -Device
-New-ServicePrincipal -AppId <client-id> -ObjectId <enterprise-app-object-id> -DisplayName "surrealdev.com forms"
-New-ManagementScope -Name "Website forms mailbox" -RecipientRestrictionFilter "PrimarySmtpAddress -eq 'contact@surrealdev.com'"
-New-ManagementRoleAssignment -App <client-id> -Role "Application Mail.Send" -CustomResourceScope "Website forms mailbox"
-```
-
-`FORM_FROM` must be the mailbox's user principal name. The role assignment can take up to two hours to apply. Don't also grant Mail.Send in Entra; it would apply to every mailbox.
-
-Local test: `cp .dev.vars.example .dev.vars`, then `npm run preview`. `FORM_DRY_RUN=1` prints instead of sending (localhost only).
-
 ## Setup (once)
 
 1. **R2:** bucket `surrealdevcom`, custom domain `media.surrealdev.com`, API token (Object Read & Write, this bucket) in `.env`.
-2. **Turnstile:** widget with hostnames `surrealdev.com`, `www.surrealdev.com`, `staging.surrealdev.com` (and `localhost` to test real keys).
-3. **Entra:** App registrations → New registration (single tenant) → client secret (expires; max 24 months). Object ID for `New-ServicePrincipal` is under Enterprise applications, not App registrations.
-4. **Exchange:** the PowerShell above (`Install-Module ExchangeOnlineManagement` first; `docker run -it --rm mcr.microsoft.com/powershell` works). Check with `Test-ServicePrincipalAuthorization -Identity <client-id> -Resource contact@surrealdev.com` → InScope True.
-5. **DKIM:** Microsoft Defender → Email authentication settings → DKIM → surrealdev.com → add its two CNAMEs in Cloudflare (DNS only) → enable.
-6. **KV:** create a namespace and put its ID in both `FORM_LIMITS` entries in `wrangler.jsonc`.
-7. **Worker:** Workers & Pages → Create → Import a repository → this repo. Build command `npm run build`, deploy command `npm run deploy`, non-production branch deploy command `npm run deploy:branch`. Add the variables above to `surrealdev`, and after the first staging deploy, to `surrealdev-staging`.
-8. **Domains:** production routes are in `wrangler.jsonc`; for staging, uncomment `routes` under `env.staging`.
-9. **WAF:** rate-limiting rule on `/api/form`, e.g. 3 requests per 10 seconds per IP.
+2. **Worker:** Workers & Pages → Create → Import a repository → this repo. Build command `npm run build`, deploy command `npm run deploy`, non-production branch deploy command `npm run deploy:branch`.
+3. **Domains:** production routes are in `wrangler.jsonc`; for staging, uncomment `routes` under `env.staging`.
 
 ## Deploy
 
-Cloudflare Workers Builds: `main` → the `surrealdev` Worker (surrealdev.com), `staging` → `surrealdev-staging` (staging.surrealdev.com, noindexed; form emails tagged with the host), other branches → preview versions. Node is pinned by `.node-version`.
+Cloudflare Workers Builds: `main` → the `surrealdev` Worker (surrealdev.com), `staging` → `surrealdev-staging` (staging.surrealdev.com, noindexed), other branches → preview versions. Node is pinned by `.node-version`.
 
 ## Pre-commit
 

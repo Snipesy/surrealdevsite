@@ -1,5 +1,4 @@
-// Cloudflare Worker config. Secrets (TURNSTILE_SECRET_KEY, MS_CLIENT_SECRET) and the Microsoft IDs
-// are set in the dashboard (Worker → Settings → Variables and Secrets), not here.
+// Cloudflare Worker config.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "surrealdev",
@@ -9,9 +8,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash",
-    // Everything else is served straight from dist/ without running the Worker
-    "run_worker_first": ["/api/*"]
+    "html_handling": "auto-trailing-slash"
   },
   "observability": { "enabled": true },
   // Keep surrealdev.<account>.workers.dev and per-branch preview links (behind Cloudflare Access)
@@ -19,11 +16,6 @@
   "preview_urls": true,
   // Don't delete variables set in the dashboard on deploy
   "keep_vars": true,
-  "vars": {
-    "FORM_FROM": "contact@surrealdev.com",
-    "FORM_TO": "contact@surrealdev.com"
-  },
-  "kv_namespaces": [{ "binding": "FORM_LIMITS", "id": "02a5fee1245a4946b538dd2a3b9fca83" }],
   "routes": [
     { "pattern": "surrealdev.com", "custom_domain": true },
     { "pattern": "www.surrealdev.com", "custom_domain": true }
@@ -42,11 +34,8 @@
       },
       "keep_vars": true,
       "vars": {
-        "FORM_FROM": "contact@surrealdev.com",
-        "FORM_TO": "contact@surrealdev.com",
         "NOINDEX": "1"
-      },
-      "kv_namespaces": [{ "binding": "FORM_LIMITS", "id": "02a5fee1245a4946b538dd2a3b9fca83" }]
+      }
       // "routes": [{ "pattern": "staging.surrealdev.com", "custom_domain": true }]
     }
   }

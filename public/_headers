@@ -1,5 +1,5 @@
 # Security headers for every response served from dist/. The Content-Security-Policy is appended at
-# build time by scripts/headers.mjs, since it hashes the inline scripts. /api/* comes from the Worker.
+# build time by scripts/headers.mjs, since it hashes the inline scripts.
 /*
   Strict-Transport-Security: max-age=63072000; includeSubDomains
   X-Content-Type-Options: nosniff
